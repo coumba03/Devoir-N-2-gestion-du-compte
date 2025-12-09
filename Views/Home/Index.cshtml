@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "Recherche de compte";
+}
+
+<div class="search-page">
+    <div class="search-container">
+        <h1>Recherche de compte bancaire</h1>
+        
+        @if (ViewBag.Error != null)
+        {
+            <div class="error-message">
+                <p>@ViewBag.Error</p>
+                @if (ViewBag.AvailableAccounts != null)
+                {
+                    <p><small>Comptes disponibles : @ViewBag.AvailableAccounts</small></p>
+                }
+            </div>
+        }
+
+        <form method="post" asp-action="Search">
+            <div class="form-group">
+                <input type="text" 
+                       name="accountNumber" 
+                       class="form-control" 
+                       placeholder="Entrez le numéro de compte (ex: C00123456)" 
+                       required 
+                       autofocus />
+            </div>
+            <button type="submit" class="btn-primary">Valider</button>
+        </form>
+
+        <div class="info-box">
+            <p><strong>Comptes de test disponibles :</strong></p>
+            <ul>
+                <li>C00123456 - Amadou Diallo</li>
+                <li>C00123457 - Fatou Sow</li>
+                <li>C00123458 - Moussa Kone</li>
+                <li>C00123459 - Aissata Ba</li>
+                <li>C00123460 - Oumar Sy</li>
+            </ul>
+        </div>
+    </div>
+</div>

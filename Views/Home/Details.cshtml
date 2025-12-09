@@ -1,0 +1,162 @@
+@model BankAccountApp.Models.Account
+@{
+    ViewData["Title"] = "Détails du compte";
+}
+
+<div class="details-page">
+    <div class="header-bar">
+        <h1>Détails du compte</h1>
+        <a href="@Url.Action("Index")" class="btn-back">← Retour</a>
+    </div>
+
+    <div class="content-grid">
+        <!-- Informations du compte -->
+        <div class="account-info">
+            <h2>Informations du compte</h2>
+            
+            <div class="info-item">
+                <span class="label">N° Compte:</span>
+                <span class="value highlight">@Model.AccountNumber</span>
+            </div>
+
+            <div class="info-item">
+                <span class="label">Titulaire:</span>
+                <span class="value">@Model.HolderName</span>
+            </div>
+
+            <div class="info-item">
+                <span class="label">Type:</span>
+                <span class="badge badge-type">@Model.Type</span>
+            </div>
+
+            <div class="info-item">
+                <span class="label">Solde actuel:</span>
+                <span class="value balance">@Model.CurrentBalance.ToString("N0") FCFA</span>
+            </div>
+
+            <div class="info-item">
+                <span class="label">Date de création:</span>
+                <span class="value">@Model.CreationDate.ToString("dd/MM/yyyy")</span>
+            </div>
+
+            <div class="info-item">
+                <span class="label">Statut:</span>
+                <span class="badge badge-status">@Model.Status</span>
+            </div>
+
+            <div class="info-item">
+                <span class="label">Date de déblocage:</span>
+                <span class="value">@Model.UnlockDate.ToString("dd/MM/yyyy")</span>
+            </div>
+        </div>
+
+        <!-- Historique des transactions -->
+        <div class="transactions-section">
+            <div class="section-header">
+                <h2>Historique des transactions</h2>
+                <!-- Form to submit filter selection to server -->
+                <form method="get" asp-action="Details" asp-controller="Home" class="filter-container">
+                    <input type="hidden" name="accountNumber" value="@Model.AccountNumber" />
+                    <!-- Keep page number when filtering -->
+                    <input type="hidden" name="page" value="@ViewBag.CurrentPage" />
+                    <select name="filterType" class="filter-select" onchange="this.form.submit()">
+                        <option value="all" selected="@(ViewBag.CurrentFilter == "all")">Toutes les transactions</option>
+                        <option value="Dépôt" selected="@(ViewBag.CurrentFilter == "Dépôt")">Dépôts uniquement</option>
+                        <option value="Retrait" selected="@(ViewBag.CurrentFilter == "Retrait")">Retraits uniquement</option>
+                    </select>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Montant</th>
+                            <th>Solde après</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Use filtered transactions from ViewBag -->
+                        @foreach (var transaction in ViewBag.FilteredTransactions)
+                        {
+                            <tr>
+                                <td>@transaction.Id</td>
+                                <td>@transaction.Date.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="badge badge-@(transaction.Type == "Dépôt" ? "deposit" : "withdrawal")">
+                                        @transaction.Type
+                                    </span>
+                                </td>
+                                <td class="amount @(transaction.Type == "Dépôt" ? "positive" : "negative")">
+                                    @(transaction.Type == "Dépôt" ? "+" : "-")@transaction.Amount.ToString("N0") FCFA
+                                </td>
+                                <td>@transaction.BalanceAfter.ToString("N0") FCFA</td>
+                                <td>@transaction.Description</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination dynamique avec 5 transactions par page -->
+            <div class="pagination">
+                @if (ViewBag.CurrentPage > 1)
+                {
+                    <a href="@Url.Action("Details", new { accountNumber = Model.AccountNumber, filterType = ViewBag.CurrentFilter, page = ViewBag.CurrentPage - 1 })" class="btn-page">Précédent</a>
+                }
+                else
+                {
+                    <button class="btn-page" disabled>Précédent</button>
+                }
+
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    if (i == ViewBag.CurrentPage)
+                    {
+                        <button class="btn-page active">@i</button>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Details", new { accountNumber = Model.AccountNumber, filterType = ViewBag.CurrentFilter, page = i })" class="btn-page">@i</a>
+                    }
+                }
+
+                @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                {
+                    <a href="@Url.Action("Details", new { accountNumber = Model.AccountNumber, filterType = ViewBag.CurrentFilter, page = ViewBag.CurrentPage + 1 })" class="btn-page">Suivant</a>
+                }
+                else
+                {
+                    <button class="btn-page" disabled>Suivant</button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Moved statistics section below the grid layout -->
+    <div class="statistics-section">
+        <h2>Statistiques</h2>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="label">Total des dépôts:</span>
+                <span class="value positive">@ViewBag.TotalDeposits.ToString("N0") FCFA</span>
+            </div>
+            <div class="stat-item">
+                <span class="label">Total des retraits:</span>
+                <span class="value negative">@ViewBag.TotalWithdrawals.ToString("N0") FCFA</span>
+            </div>
+            <div class="stat-item">
+                <span class="label">Nombre de transactions:</span>
+                <span class="value">@ViewBag.TransactionCount</span>
+            </div>
+            <div class="stat-item">
+                <span class="label">Dernière transaction:</span>
+                <span class="value">@ViewBag.LastTransactionDate.ToString("dd/MM/yyyy")</span>
+            </div>
+        </div>
+    </div>
+</div>
